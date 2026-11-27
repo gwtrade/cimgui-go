@@ -508,6 +508,11 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
 - (void)viewDidChangeBackingProperties
 {
     const NSRect contentRect = [window->ns.view frame];
+    // gwt: a view with no width or height has no scale to report (0 / 0 is
+    // not a number, and _glfwInputWindowContentScale asserts on it). Keep the
+    // last scale until the view has a size again.
+    if (contentRect.size.width <= 0 || contentRect.size.height <= 0)
+        return;
     const NSRect fbRect = [window->ns.view convertRectToBacking:contentRect];
     const float xscale = fbRect.size.width / contentRect.size.width;
     const float yscale = fbRect.size.height / contentRect.size.height;
@@ -1201,6 +1206,18 @@ void _glfwGetWindowContentScaleCocoa(_GLFWwindow* window,
 
     const NSRect points = [window->ns.view frame];
     const NSRect pixels = [window->ns.view convertRectToBacking:points];
+
+    // gwt: with no width or height the ratio is 0 / 0; report the window's
+    // backing scale, which is what the ratio is for a view with a size.
+    if (points.size.width <= 0 || points.size.height <= 0)
+    {
+        const float scale = (float) [window->ns.object backingScaleFactor];
+        if (xscale)
+            *xscale = scale;
+        if (yscale)
+            *yscale = scale;
+        return;
+    }
 
     if (xscale)
         *xscale = (float) (pixels.size.width / points.size.width);
