@@ -17426,6 +17426,17 @@ ImGuiViewportP* ImGui::AddUpdateViewport(ImGuiWindow* window, ImGuiID id, const 
 
     viewport->Window = window;
     viewport->FramebufferScale = g.IO.DisplayFramebufferScale; // Later overidden by Platform_GetWindowFramebufferScale() for platform having it
+    // gwt: this runs for every viewport on every frame, after NewFrame read the
+    // platform window's own scale, so that read was lost and every extra window
+    // was drawn at the main window's density: on a screen of another density
+    // (a Retina Mac with a regular monitor) a quarter of it at double size, or
+    // all of it in a quarter of the window. Read the window's own scale again.
+    if (viewport->PlatformWindowCreated && !(viewport->Flags & ImGuiViewportFlags_IsMinimized) && g.PlatformIO.Platform_GetWindowFramebufferScale != NULL)
+    {
+        const ImVec2 scale = g.PlatformIO.Platform_GetWindowFramebufferScale(viewport);
+        if (scale.x > 0.0f && scale.y > 0.0f)
+            viewport->FramebufferScale = scale;
+    }
     viewport->LastFrameActive = g.FrameCount;
     viewport->UpdateWorkRect();
     IM_ASSERT(window == NULL || viewport->ID == window->ID);

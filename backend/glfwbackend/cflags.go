@@ -1,5 +1,9 @@
 package glfwbackend
 
+// gwt: the prebuilt lib/macos/arm64/cimgui.a carries the viewport scale fix of
+// cwrappers/imgui/imgui.cpp (AddUpdateViewport): an extra window keeps its own
+// framebuffer scale instead of the main window's.
+
 // #cgo CPPFLAGS: -DCIMGUI_DEFINE_ENUMS_AND_STRUCTS
 // #cgo CXXFLAGS: --std=c++11
 // #cgo amd64,linux LDFLAGS: ${SRCDIR}/../../lib/linux/x64/cimgui.a
